@@ -1,5 +1,15 @@
 <a class="skip" href="#tresc">Przejdź do treści</a>
 
+@if (appOff) {
+  <!-- Aplikacja wyłączona — patrz `APP_OFF` w `app.ts`. -->
+  <aside class="notice" aria-label="Komunikat">
+    <p class="wrap">
+      <strong class="accent">Aplikacja jest obecnie wyłączona.</strong>
+      Logowanie i zapisy do bety nie działają. Zapisane dane zostają bez zmian.
+    </p>
+  </aside>
+}
+
 <!-- Jedyne miejsce ze znakiem graficznym (logo). Reszta strony to tekst i zrzuty ekranu. -->
 <header class="bar">
   <div class="wrap bar__inner">
@@ -12,8 +22,10 @@
       <a class="bar__link" href="#dane">Twoje dane</a>
       <a class="bar__link" href="#aplikacja">Aplikacja</a>
       <a class="bar__link" href="#autor">Kto za tym stoi</a>
-      <a class="bar__link" [href]="appUrl">Zaloguj się</a>
-      <a class="btn btn--small" href="#beta">Poproś o dostęp</a>
+      @if (!appOff) {
+        <a class="bar__link" [href]="appUrl">Zaloguj się</a>
+        <a class="btn btn--small" href="#beta">Poproś o dostęp</a>
+      }
     </nav>
   </div>
 </header>
@@ -32,11 +44,19 @@
         a Ty zobaczysz, czy uda się odłożyć na to, co planujesz.
       </p>
       <div class="hero__cta">
-        <a class="btn" href="#beta">Poproś o dostęp do bety</a>
-        <a class="link" href="#jak">Zobacz, jak to działa</a>
+        @if (appOff) {
+          <a class="btn" href="#jak">Zobacz, jak to działa</a>
+        } @else {
+          <a class="btn" href="#beta">Poproś o dostęp do bety</a>
+          <a class="link" href="#jak">Zobacz, jak to działa</a>
+        }
       </div>
       <p class="hero__meta">
-        Zamknięta beta, na zaproszenie. Darmowa. Jest też <a href="#aplikacja">aplikacja na Androida</a>.
+        @if (appOff) {
+          Aplikacja jest obecnie wyłączona, nowych zapisów nie przyjmuję.
+        } @else {
+          Zamknięta beta, na zaproszenie. Darmowa. Jest też <a href="#aplikacja">aplikacja na Androida</a>.
+        }
       </p>
     </div>
 
@@ -200,15 +220,29 @@
   <section class="band" id="beta" aria-labelledby="beta-title">
     <div class="wrap split">
       <div class="split__head">
-        <h2 id="beta-title">Chcesz spróbować?</h2>
-        <p class="section-lead">
-          Konto założysz tylko z zaproszeniem. Zostaw adres e-mail, a odezwę się, gdy będzie miejsce —
-          zaproszenia wysyłam ręcznie, po kolei.
-        </p>
+        @if (appOff) {
+          <h2 id="beta-title">Beta jest wstrzymana</h2>
+          <p class="section-lead">Zapisy są teraz zamknięte.</p>
+        } @else {
+          <h2 id="beta-title">Chcesz spróbować?</h2>
+          <p class="section-lead">
+            Konto założysz tylko z zaproszeniem. Zostaw adres e-mail, a odezwę się, gdy będzie miejsce —
+            zaproszenia wysyłam ręcznie, po kolei.
+          </p>
+        }
       </div>
 
       <div>
-        @if (requestState() === 'done') {
+        @if (appOff) {
+          <div class="beta__off">
+            <h3>Wyłączyłem aplikację na jakiś czas.</h3>
+            <p>
+              Masz już konto? Nie zalogujesz się, dopóki jej nie włączę, ale Twoje dane czekają.
+              Chcesz je usunąć albo o coś zapytać?
+            </p>
+            <a class="link" href="/kontakt">Napisz do mnie</a>
+          </div>
+        } @else if (requestState() === 'done') {
           <div class="beta__done" role="status">
             <strong>Zapisane. Dziękuję!</strong>
             <span>Odezwę się na podany adres, gdy będzie miejsce w becie. Konta na nim jeszcze nie zakładam.</span>
@@ -288,35 +322,39 @@
         samym kontem z bety.
       </p>
 
-      <div class="phone-app__cta">
-        <a class="btn" [href]="apkUrl">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 4v11M7 10l5 5 5-5M5 20h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-          Pobierz na Androida
-        </a>
-        <span class="phone-app__meta">Plik APK, ok. 6 MB · Android 7.0 lub nowszy</span>
-      </div>
+      @if (appOff) {
+        <p class="phone-app__meta">Pobieranie jest wstrzymane do czasu ponownego włączenia aplikacji.</p>
+      } @else {
+        <div class="phone-app__cta">
+          <a class="btn" [href]="apkUrl">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 4v11M7 10l5 5 5-5M5 20h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            Pobierz na Androida
+          </a>
+          <span class="phone-app__meta">Plik APK, ok. 6 MB · Android 7.0 lub nowszy</span>
+        </div>
 
-      <h3>Jak zainstalować</h3>
-      <ol class="phone-app__steps">
-        <li>Pobierz plik na telefonie z Androidem.</li>
-        <li>Otwórz go. Android zapyta, czy pozwolić przeglądarce instalować aplikacje — zgódź się raz.</li>
-        <li>Uruchom Wydatki.com i zaloguj się kontem z bety.</li>
-      </ol>
+        <h3>Jak zainstalować</h3>
+        <ol class="phone-app__steps">
+          <li>Pobierz plik na telefonie z Androidem.</li>
+          <li>Otwórz go. Android zapyta, czy pozwolić przeglądarce instalować aplikacje — zgódź się raz.</li>
+          <li>Uruchom Wydatki.com i zaloguj się kontem z bety.</li>
+        </ol>
 
-      <div class="phone-app__ios">
-        <strong>Masz iPhone'a?</strong>
-        <p>
-          Aplikacji w App Store jeszcze nie ma. Otwórz <a [href]="appUrl">app.wydatki.com</a> w Safari i wybierz
-          „Udostępnij → Do ekranu początkowego” — działa jak aplikacja.
+        <div class="phone-app__ios">
+          <strong>Masz iPhone'a?</strong>
+          <p>
+            Aplikacji w App Store jeszcze nie ma. Otwórz <a [href]="appUrl">app.wydatki.com</a> w Safari i wybierz
+            „Udostępnij → Do ekranu początkowego” — działa jak aplikacja.
+          </p>
+        </div>
+
+        <p class="phone-app__note">
+          Plik pochodzi z <a [href]="releasesUrl" rel="noopener noreferrer" target="_blank">wydań projektu na GitHubie</a>
+          — kod jest otwarty, więc każdy może sprawdzić, co instaluje.
         </p>
-      </div>
-
-      <p class="phone-app__note">
-        Plik pochodzi z <a [href]="releasesUrl" rel="noopener noreferrer" target="_blank">wydań projektu na GitHubie</a>
-        — kod jest otwarty, więc każdy może sprawdzić, co instaluje.
-      </p>
+      }
     </div>
   </section>
 

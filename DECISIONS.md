@@ -543,6 +543,13 @@ Do bazy trafia **nazwa** stanu (kod słownika `TransactionStatuses`) — zmiana 
 > - Migracja `ContributionSource` to wyłącznie dane (wpłaty siedzą w `jsonb`): istniejące wpłaty dostają `Source = 1`
 >   i brak kategorii.
 
+> **REWIZJA — 2026-12-23: aplikacja tymczasowo wyłączona, landing o tym mówi.** API i serwer tożsamości są zatrzymane,
+> a plan App Service zszedł z B1 na F1 (B1 kosztuje także przy zatrzymanych aplikacjach). Zmiana zrobiona przez `az`,
+> poza Terraformem; F1 nie obsługuje własnych domen, więc wiązania i certyfikaty `api.` i `auth.wydatki.com` są zdjęte.
+> - Landing: `APP_OFF` w `app.ts` pokazuje komunikat i chowa logowanie, prośbę o dostęp oraz pobieranie APK.
+> - ⚠️ `terraform apply` przywróci płatny plan B1, domeny i certyfikaty — nie uruchamiaj go przypadkiem.
+> - Włączenie z powrotem: `terraform apply`, `az webapp start` dla obu aplikacji, potem `APP_OFF` na `false`.
+
 > **REWIZJA — 2026-09-30: landing dla zwykłego użytkownika** (makieta Figma — strona „Landing — beta i dokumenty”,
 > ramka „Landing — strona główna v3, od produktu”; zastępuje decyzję z #12 „prezentacja projektu, nie landing produktu”):
 > - Ktoś z zewnątrz uznał stronę za „bardzo techniczną”. Adresatem jest teraz człowiek, który chce zobaczyć, na co idą jego
