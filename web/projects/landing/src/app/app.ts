@@ -1,5 +1,14 @@
 import { DOCUMENT } from '@angular/common';
-import { afterNextRender, Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { afterNextRender, Component, computed, ElementRef, inject, InjectionToken, signal, viewChild } from '@angular/core';
+
+/**
+ * Czy aplikacja jest wyłączona (API i serwer tożsamości zatrzymane w Azure).
+ *
+ * `true` pokazuje komunikat na górze strony i chowa wszystko, co wymaga działających serwerów: logowanie, prośbę
+ * o dostęp do bety i pobieranie aplikacji na Androida. ⚠️ Po ponownym włączeniu serwerów zmień na `false` —
+ * strona wraca wtedy w całości, nic nie zostało usunięte.
+ */
+export const APP_OFF = new InjectionToken<boolean>('APP_OFF', { factory: () => true });
 
 /**
  * Landing — strona główna dla zwykłego użytkownika (makieta Figma: „Landing — strona główna v3, od produktu”).
@@ -33,6 +42,8 @@ import { afterNextRender, Component, computed, ElementRef, inject, signal, viewC
   styleUrl: './app.scss',
 })
 export class App {
+  protected readonly appOff = inject(APP_OFF);
+
   /**
    * Publiczne repozytorium — dla programistów, w sekcji „Kto za tym stoi”.
    *

@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { App } from './app';
+import { App, APP_OFF } from './app';
 
 /**
  * Landing page.
@@ -18,6 +18,8 @@ describe('Landing', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
+      // Pełna strona, jak przy działającej aplikacji. Stan „wyłączona” ma własny blok na końcu pliku.
+      providers: [{ provide: APP_OFF, useValue: false }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(App);
@@ -243,5 +245,45 @@ describe('Landing', () => {
         expect(links).toContain(path);
       }
     });
+  });
+});
+
+/** Aplikacja wyłączona: strona ma to mówić od razu i nie może prowadzić do niczego, co skończy się błędem. */
+describe('Landing przy wyłączonej aplikacji', () => {
+  let page: HTMLElement;
+
+  const text = (): string => (page.textContent ?? '').replace(/\s+/g, ' ');
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [App],
+      providers: [{ provide: APP_OFF, useValue: true }],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    page = fixture.nativeElement;
+  });
+
+  it('mówi o tym na górze strony i w sekcji bety', () => {
+    expect(page.querySelector('.notice')?.textContent).toContain('Aplikacja jest obecnie wyłączona.');
+    expect(page.querySelector('#beta')?.textContent).toContain('Beta jest wstrzymana');
+  });
+
+  it('nie pokazuje logowania, zapisów ani pobierania', () => {
+    const hrefs = [...page.querySelectorAll('a[href]')].map((a) => a.getAttribute('href') ?? '');
+
+    expect(hrefs).not.toContain('https://app.wydatki.com');
+    expect(hrefs).not.toContain('#beta');
+    expect(hrefs.some((href) => href.endsWith('.apk'))).toBe(false);
+    expect(page.querySelector('form')).toBeNull();
+    expect(text()).not.toContain('Poproś o dostęp');
+  });
+
+  it('zostawia kontakt i usuwanie konta', () => {
+    const hrefs = [...page.querySelectorAll('a[href]')].map((a) => a.getAttribute('href'));
+
+    expect(page.querySelector('#beta a')?.getAttribute('href')).toBe('/kontakt');
+    expect(hrefs).toContain('/usun-konto');
   });
 });
